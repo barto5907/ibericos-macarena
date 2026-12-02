@@ -152,6 +152,28 @@
   observeReveals($$(".reveal"));
 
   /* ------------------------------------------------------------
+     La tienda: fotos fijas que cambian según el párrafo que se lee
+     (el efecto solo se ve en escritorio; en móvil, CSS lo deja fijo)
+  ------------------------------------------------------------ */
+  const collage = $(".about-collage");
+  const pasos = $$(".about-paso");
+  if (collage && pasos.length && "IntersectionObserver" in window) {
+    const pasoIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const n = entry.target.dataset.paso;
+          collage.dataset.paso = n;
+          pasos.forEach((p) => p.classList.toggle("is-activo", p === entry.target));
+        });
+      },
+      // Cuenta como "leyendo" el párrafo que cruza la mitad de la pantalla
+      { rootMargin: "-48% 0px -48% 0px", threshold: 0 }
+    );
+    pasos.forEach((p) => pasoIO.observe(p));
+  }
+
+  /* ------------------------------------------------------------
      Contadores animados (about-points)
   ------------------------------------------------------------ */
   function animateCounter(el, target, duration = 1400) {
@@ -187,49 +209,6 @@
     $$("[data-count]").forEach((el) => counterObserver.observe(el));
   }
 
-  /* ------------------------------------------------------------
-     Parallax sutil en el hero (decoraciones SVG)
-  ------------------------------------------------------------ */
-  const heroDecos = $$(".hero-deco");
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (heroDecos.length && !reduceMotion) {
-    let raf = null;
-    const onParallax = () => {
-      const y = window.scrollY;
-      heroDecos.forEach((d, i) => {
-        const speed = i % 2 === 0 ? 0.12 : 0.18;
-        d.style.transform = `translate3d(0, ${y * speed}px, 0) ${
-          d.classList.contains("hero-deco--right") ? "scaleX(-1)" : ""
-        }`;
-      });
-      raf = null;
-    };
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (raf == null) raf = requestAnimationFrame(onParallax);
-      },
-      { passive: true }
-    );
-  }
-
-  /* ------------------------------------------------------------
-     Magnetic hover sobre los CTA principales del hero
-  ------------------------------------------------------------ */
-  if (!reduceMotion && window.matchMedia("(pointer: fine)").matches) {
-    $$(".hero-cta .btn").forEach((btn) => {
-      btn.addEventListener("mousemove", (e) => {
-        const r = btn.getBoundingClientRect();
-        const x = e.clientX - r.left - r.width / 2;
-        const y = e.clientY - r.top - r.height / 2;
-        btn.style.transform = `translate(${x * 0.12}px, ${y * 0.18}px)`;
-      });
-      btn.addEventListener("mouseleave", () => {
-        btn.style.transform = "";
-      });
-    });
-  }
-
   /* ============================================================
      PRODUCTOS · /api/products + fallback estático
   ============================================================ */
@@ -237,46 +216,57 @@
     { id: "jamon-bellota", slug: "jamon-iberico-bellota",
       name: "Jamón Ibérico de Bellota",
       description: "Pieza entera curada en secadero, con paseo, dulzor y vetas de grasa infiltrada.",
-      price: 34, priceUnit: "kg", tag: "Estrella", category: "jamon" },
+      price: 0, priceUnit: "kg", tag: "Estrella", category: "jamon" },
     { id: "paleta-bellota", slug: "paleta-iberica-bellota",
       name: "Paleta Ibérica de Bellota",
       description: "Sabor intenso y formato manejable. Ideal para casa o como regalo.",
-      price: 28, priceUnit: "kg", tag: "Bellota", category: "paleta" },
+      price: 0, priceUnit: "kg", tag: "Bellota", category: "paleta" },
     { id: "cana-lomo", slug: "cana-de-lomo-iberico",
       name: "Caña de Lomo Ibérico",
       description: "Adobo tradicional, curado en pieza. Aromático, fino y elegante al corte.",
-      price: 26, priceUnit: "pieza", tag: "Artesanal", category: "embutido" },
+      price: 0, priceUnit: "pieza", tag: "Artesanal", category: "embutidos" },
     { id: "chorizo-iberico", slug: "chorizo-iberico",
       name: "Chorizo Ibérico",
       description: "Pimentón de la Vera, ajo y carne ibérica. Curado lento, bocado redondo.",
-      price: 12, priceUnit: "pieza", tag: "Pimentón", category: "embutido" },
+      price: 0, priceUnit: "pieza", tag: "Pimentón", category: "embutidos" },
     { id: "salchichon-iberico", slug: "salchichon-iberico",
       name: "Salchichón Ibérico",
       description: "Mezcla de pimienta y especias en su justa medida. Textura suave y aromática.",
-      price: 12, priceUnit: "pieza", tag: "Tradición", category: "embutido" },
+      price: 0, priceUnit: "pieza", tag: "Tradición", category: "embutidos" },
     { id: "loncheado-jamon", slug: "sobre-jamon-loncheado",
       name: "Sobre de Jamón Loncheado",
       description: "Cortado a cuchillo y envasado al vacío. Listo para tabla o bocadillo.",
-      price: 6.5, priceUnit: "100g", tag: "Listo", category: "loncheado" },
+      price: 0, priceUnit: "100g", tag: "Listo", category: "loncheados" },
     { id: "loncheado-mixto", slug: "tabla-iberica-loncheada",
       name: "Tabla Ibérica Loncheada",
       description: "Selección de jamón, lomo, chorizo y salchichón. Para compartir sin esfuerzo.",
-      price: 12, priceUnit: "pack", tag: "Para compartir", category: "loncheado" },
+      price: 0, priceUnit: "pack", tag: "Para compartir", category: "loncheados" },
     { id: "jamon-cebo", slug: "jamon-iberico-cebo",
       name: "Jamón Ibérico de Cebo",
       description: "Curado más corto, sabor accesible y aroma característico del ibérico.",
-      price: 22, priceUnit: "kg", tag: "Cebo", category: "jamon" },
+      price: 0, priceUnit: "kg", tag: "Cebo", category: "jamon" },
   ];
+
+  const CATEGORY_LABEL = {
+    jamon: "Jamón", paleta: "Paleta", embutidos: "Embutidos", quesos: "Quesos",
+    loncheados: "Loncheados", bacalao: "Bacalao", conservas: "Conservas", otros: "Y además",
+  };
 
   let allProducts = [];
   let currentFilter = "all";
   const grid = $("#productGrid");
 
-  function priceLabel(p) {
-    if (typeof p.price === "number") {
-      return `${p.price.toFixed(2).replace(/\.00$/, "")} €/${p.priceUnit || "kg"}`;
-    }
-    return p.price || "";
+  // De momento NO se muestran precios: solo se vende en tienda y el precio
+  // se pregunta en el mostrador. En su lugar se dice cómo se vende cada cosa.
+  // (Cuando haya precios, basta con volver a pintar p.price aquí.)
+  const UNIT_LABEL = {
+    kg: "al peso",
+    pieza: "por pieza",
+    "100g": "sobre de 100 g",
+    pack: "por unidad",
+  };
+  function unitLabel(p) {
+    return UNIT_LABEL[p.priceUnit] || "";
   }
 
   async function loadProducts() {
@@ -298,6 +288,14 @@
     } catch {
       allProducts = FALLBACK_PRODUCTS;
     }
+    // Orden de mostrador: primero lo ibérico, luego lo demás.
+    const ORDER = ["jamon", "paleta", "embutidos", "quesos", "loncheados", "bacalao", "conservas", "otros"];
+    const rank = (c) => { const i = ORDER.indexOf(c); return i === -1 ? ORDER.length : i; };
+    allProducts = [...allProducts].sort((a, b) =>
+      rank(a.category) - rank(b.category) ||
+      Number(!!b.featured) - Number(!!a.featured) ||
+      String(a.name).localeCompare(String(b.name), "es")
+    );
     renderProducts();
   }
 
@@ -310,45 +308,42 @@
 
     if (!list.length) {
       grid.innerHTML =
-        '<p class="products-empty" style="grid-column:1/-1;text-align:center;color:var(--ink-soft);">No hay productos en esta categoría todavía.</p>';
+        '<p class="products-empty">De esto no hay nada apuntado ahora mismo. Pregunta en la tienda.</p>';
       return;
     }
 
+    // Cada producto es una línea de la pizarra: nombre, cómo se vende
+    // y una nota. Con "Todo", se separan por tipo como en el mostrador.
+    let lastCat = null;
     grid.innerHTML = list
-      .map(
-        (p, i) => `
-      <article class="product-card" data-id="${escapeAttr(p.id || p.slug || "")}" style="animation-delay:${i * 70}ms">
-        <div class="product-media">
-          ${
-            p.image
-              ? `<img src="${escapeAttr(p.image)}" alt="${escapeAttr(p.name)}" loading="lazy" />`
-              : `<span class="product-mark" aria-hidden="true">M</span>`
-          }
-          ${p.tag ? `<span class="product-tag">${escapeHtml(p.tag)}</span>` : ""}
-        </div>
-        <div class="product-body">
-          <h3 class="product-name">${escapeHtml(p.name)}</h3>
-          <p class="product-desc">${escapeHtml(p.description || "")}</p>
-          <div class="product-foot">
-            <span class="product-price">${escapeHtml(priceLabel(p))}</span>
-            <span class="product-cta">
-              Consultar
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </span>
-          </div>
-        </div>
-      </article>`
-      )
+      .map((p, i) => {
+        let heading = "";
+        if (currentFilter === "all" && p.category !== lastCat) {
+          heading = `<h3 class="pizarra-cat">${escapeHtml(CATEGORY_LABEL[p.category] || "Otros")}</h3>`;
+          lastCat = p.category;
+        }
+        const unit = unitLabel(p);
+        return `${heading}
+      <article class="product-card" data-id="${escapeAttr(p.id || p.slug || "")}" style="animation-delay:${Math.min(i, 10) * 40}ms" tabindex="0" role="button" aria-label="${escapeAttr(p.name)}${unit ? ", " + escapeAttr(unit) : ""}. Precio en tienda. Ver dónde estamos">
+        <h4 class="product-name">${escapeHtml(p.name)}${p.tag ? ` <span class="product-tag">${escapeHtml(p.tag)}</span>` : ""}</h4>
+        <span class="product-price">${escapeHtml(unit)}</span>
+        ${p.description ? `<p class="product-desc">${escapeHtml(p.description)}</p>` : ""}
+      </article>`;
+      })
       .join("");
 
-    // Click → ir a contacto y mostrar producto en toast
-    $$(".product-card", grid).forEach((card) =>
-      card.addEventListener("click", () => {
-        const name = card.querySelector(".product-name")?.textContent || "";
+    // Clic o Enter → ir a contacto y recordar el producto en un aviso
+    $$(".product-card", grid).forEach((card) => {
+      const go = () => {
+        const name = card.querySelector(".product-name")?.firstChild?.textContent?.trim() || "";
         document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
-        toast(`Pregúntanos por: ${name}`);
-      })
-    );
+        toast(`${name}: pregunta el precio en la tienda`);
+      };
+      card.addEventListener("click", go);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+      });
+    });
   }
 
   // Filtros
@@ -384,7 +379,7 @@
         <div class="review-stars" aria-label="${r.rating} de 5 estrellas">
           ${'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'.repeat(r.rating)}
         </div>
-        <p class="review-text">"${escapeHtml(r.comment)}"</p>
+        <p class="review-text">«${escapeHtml(r.comment)}»</p>
         <div class="review-author">
           <span class="review-avatar" aria-hidden="true">${escapeHtml((r.name || "?").charAt(0))}</span>
           <div>
@@ -401,8 +396,8 @@
         <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
         </svg>
-        <h3>Sé la primera persona en opinar</h3>
-        <p>Aún no hay reseñas publicadas. Si ya nos has visitado, nos encantaría leerte.</p>
+        <h3>Todavía no hay opiniones</h3>
+        <p>Si ya has pasado por la tienda, la primera puede ser la tuya.</p>
       </div>`;
   }
 
@@ -493,7 +488,7 @@
       }
 
       fb.className = "review-form-feedback is-success";
-      fb.textContent = "¡Reseña publicada! Muchas gracias 🐷";
+      fb.textContent = "Publicada. ¡Muchas gracias!";
       reviewForm.reset();
       if (reviewCounter) reviewCounter.textContent = "0";
       toast("Gracias por tu reseña");
@@ -587,7 +582,7 @@
         throw new Error(msg);
       }
       fb.className = "auth-feedback is-success";
-      fb.textContent = "¡Bienvenida! Redirigiendo…";
+      fb.textContent = "Listo, ya estás dentro.";
       // Refrescar UI: menú de usuario + gate de reseñas
       await refreshAuthState();
       setTimeout(closeAuth, 800);
@@ -633,7 +628,7 @@
         throw new Error(msg);
       }
       fb.className = "auth-feedback is-success";
-      fb.textContent = "¡Cuenta creada! Te damos la bienvenida.";
+      fb.textContent = "Cuenta creada. Ya puedes dejar tu opinión.";
       await refreshAuthState();
       setTimeout(closeAuth, 800);
       toast("Cuenta creada con éxito");
@@ -809,11 +804,27 @@
       statusPill.classList.add(s.open ? "is-open" : "is-closed");
       const text = statusPill.querySelector(".status-text");
       if (text) {
-        text.innerHTML = s.open
-          ? `<strong>Abierto ahora</strong><span class="status-text-extra"> · cierra ${s.closesAt}</span>`
-          : `<strong>Cerrado</strong>`;
+        const extra = s.open
+          ? (s.closesAt ? ` · cierra a las ${escapeHtml(s.closesAt)}` : "")
+          : (s.opensAt && s.opensDay === "today" ? ` · abre a las ${escapeHtml(s.opensAt)}` : "");
+        text.innerHTML = `<strong>${s.open ? "Abierto" : "Cerrado"}</strong><span class="status-text-extra">${extra}</span>`;
       }
       statusPill.title = s.message || "";
+    }
+
+    // La misma información, en frase, debajo de los botones de la portada
+    if (data.status) {
+      const s = data.status;
+      $$("[data-status-message]").forEach((el) => {
+        const head = `<strong>${s.open ? "Abierto ahora." : "Ahora cerrado."}</strong>`;
+        const msg = s.message && s.message !== "Cerrado" ? ` ${escapeHtml(s.message)}.` : "";
+        el.innerHTML = head + msg;
+        const wrap = el.closest("[data-status-wrap]");
+        if (wrap) {
+          wrap.classList.remove("is-open", "is-closed");
+          wrap.classList.add(s.open ? "is-open" : "is-closed");
+        }
+      });
     }
 
     // Badge de temporada
@@ -833,7 +844,7 @@
         return `
           <tr${inRange ? ' class="is-today"' : ""}>
             <th>${label}</th>
-            <td>${escapeHtml(formatSlots(g.slots))}</td>
+            <td>${g.slots && g.slots.length ? g.slots.map((s) => escapeHtml(`${s.opens} – ${s.closes}`)).join("<br/>") : "Cerrado"}</td>
           </tr>`;
       }).join("");
     }
@@ -860,7 +871,7 @@
 
     if (statusPill) {
       const text = statusPill.querySelector(".status-text");
-      if (text) text.textContent = "Consulta horario";
+      if (text) text.textContent = "Horario";
     }
   }
 
@@ -1053,7 +1064,7 @@
       from { opacity: 0; transform: translateY(14px); }
       to   { opacity: 1; transform: translateY(0); }
     }
-    .product-card { animation: fadeUp .55s var(--ease, cubic-bezier(.2,.7,.2,1)) both; }
+    .product-card:not(.skeleton) { animation: fadeUp .55s var(--ease, cubic-bezier(.22,1,.36,1)) both; }
   `;
   document.head.appendChild(css);
 })();

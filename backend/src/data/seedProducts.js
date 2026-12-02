@@ -15,7 +15,7 @@ export const seedProducts = [
     description:
       "Pieza entera curada en secadero natural. Sabor profundo, paseo dulce y vetas de grasa infiltrada características del cerdo ibérico criado en montanera.",
     category: "jamon",
-    price: 34.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "kg",
     image: null,
     tag: "Estrella",
@@ -29,7 +29,7 @@ export const seedProducts = [
     description:
       "Curación tradicional, sabor equilibrado y precio accesible. Ideal para uso diario o tablas familiares.",
     category: "jamon",
-    price: 22.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "kg",
     image: null,
     tag: null,
@@ -44,7 +44,7 @@ export const seedProducts = [
     description:
       "Curación más corta que el jamón pero con personalidad propia. Formato manejable, ideal para casa o como regalo.",
     category: "paleta",
-    price: 28.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "kg",
     image: null,
     tag: "Bellota",
@@ -58,7 +58,7 @@ export const seedProducts = [
     description:
       "Sabor pronunciado y precio asequible. Excelente opción de iniciación al ibérico.",
     category: "paleta",
-    price: 18.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "kg",
     image: null,
     tag: null,
@@ -73,7 +73,7 @@ export const seedProducts = [
     description:
       "Queso de leche cruda de oveja con curación de 9-12 meses. Notas a frutos secos y final largo.",
     category: "quesos",
-    price: 24.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "kg",
     image: null,
     tag: "Curado",
@@ -87,7 +87,7 @@ export const seedProducts = [
     description:
       "Pasta firme, intensidad media y aroma fresco. Perfecto para tablas y aperitivos.",
     category: "quesos",
-    price: 19.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "kg",
     image: null,
     tag: null,
@@ -102,7 +102,7 @@ export const seedProducts = [
     description:
       "Lomo de cerdo ibérico adobado con pimentón, ajo y orégano, embuchado y curado en pieza. Aromático, fino y elegante al corte.",
     category: "embutidos",
-    price: 26.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pieza",
     image: null,
     tag: "Artesanal",
@@ -116,7 +116,7 @@ export const seedProducts = [
     description:
       "Carne ibérica magra, pimentón de la Vera y ajo. Curado lento, bocado redondo y aroma característico.",
     category: "embutidos",
-    price: 12.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pieza",
     image: null,
     tag: "Pimentón",
@@ -129,7 +129,7 @@ export const seedProducts = [
     description:
       "Mezcla equilibrada de pimienta y especias. Textura suave, perfil aromático y curación tradicional.",
     category: "embutidos",
-    price: 12.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pieza",
     image: null,
     tag: "Tradición",
@@ -142,7 +142,7 @@ export const seedProducts = [
     description:
       "Receta clásica con cebolla y arroz. Para cocinar a la plancha, en estofados o frita.",
     category: "embutidos",
-    price: 9.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pieza",
     image: null,
     tag: null,
@@ -157,7 +157,7 @@ export const seedProducts = [
     description:
       "Cortado a cuchillo y envasado al vacío. Listo para tabla, tostada o bocadillo.",
     category: "loncheados",
-    price: 6.5,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "100g",
     image: null,
     tag: "Al vacío",
@@ -171,7 +171,7 @@ export const seedProducts = [
     description:
       "Loncheada al momento, conserva todo el aroma. Ideal para llevar.",
     category: "loncheados",
-    price: 5.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "100g",
     image: null,
     tag: null,
@@ -184,7 +184,7 @@ export const seedProducts = [
     description:
       "Selección de jamón, paleta, lomo y chorizo, todo loncheado y al vacío. Perfecta para regalo o evento en casa.",
     category: "loncheados",
-    price: 14.5,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pack",
     image: null,
     tag: "Regalo",
@@ -200,7 +200,7 @@ export const seedProducts = [
     description:
       "Lomos gruesos, salazón al punto y carne blanca y limpia. Para confitar, al pil-pil o a la vizcaína.",
     category: "bacalao",
-    price: 32.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "kg",
     image: null,
     tag: "Selección",
@@ -214,7 +214,7 @@ export const seedProducts = [
     description:
       "Migas listas para ensaladas, croquetas o tortilla de bacalao. Punto de sal preciso.",
     category: "bacalao",
-    price: 22.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "kg",
     image: null,
     tag: null,
@@ -229,7 +229,7 @@ export const seedProducts = [
     description:
       "Selección premium en aceite de oliva virgen extra. Filetes limpios, textura mantecosa y sabor intenso.",
     category: "conservas",
-    price: 12.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pack",
     image: null,
     tag: "Premium",
@@ -243,7 +243,7 @@ export const seedProducts = [
     description:
       "Pesca artesanal del Cantábrico. Lomos enteros en aceite de oliva.",
     category: "conservas",
-    price: 9.5,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pack",
     image: null,
     tag: null,
@@ -256,7 +256,7 @@ export const seedProducts = [
     description:
       "Receta clásica gallega. Carnosos, con punto justo de vinagre y pimentón.",
     category: "conservas",
-    price: 6.5,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pack",
     image: null,
     tag: null,
@@ -271,7 +271,7 @@ export const seedProducts = [
     description:
       "AOVE de la zona, primera presión en frío. Frutado, equilibrado y de uso diario.",
     category: "otros",
-    price: 14.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pack",
     image: null,
     tag: "Local",
@@ -285,7 +285,7 @@ export const seedProducts = [
     description:
       "Miel cruda artesanal del Condado de Huelva. Aroma floral y textura cremosa.",
     category: "otros",
-    price: 8.5,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pack",
     image: null,
     tag: null,
@@ -298,7 +298,7 @@ export const seedProducts = [
     description:
       "Pan artesano relleno de chorizo y huevo. Receta de toda la vida del Condado.",
     category: "otros",
-    price: 11.0,
+    price: 0, // precios aún sin fijar: se preguntan en tienda
     priceUnit: "pieza",
     image: null,
     tag: "Casero",
