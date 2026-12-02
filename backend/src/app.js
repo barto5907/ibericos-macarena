@@ -58,7 +58,8 @@ app.use(
           useDefaults: true,
           directives: {
             "default-src": ["'self'"],
-            "script-src": ["'self'", "'unsafe-inline'"],
+            // static.cloudflareinsights.com → script de Cloudflare Web Analytics
+            "script-src": ["'self'", "'unsafe-inline'", "https://static.cloudflareinsights.com"],
             "style-src": [
               "'self'",
               "'unsafe-inline'",
@@ -67,7 +68,8 @@ app.use(
             "font-src": ["'self'", "https://fonts.gstatic.com", "data:"],
             "img-src": ["'self'", "data:", "https:"],
             "frame-src": ["'self'", "https://www.google.com"],
-            "connect-src": ["'self'"],
+            // cloudflareinsights.com → donde Web Analytics envía cada visita
+            "connect-src": ["'self'", "https://cloudflareinsights.com"],
             // Anti-clickjacking: nadie puede embeber esta web en un iframe
             "frame-ancestors": ["'self'"],
             // Solo se pueden enviar formularios al propio dominio

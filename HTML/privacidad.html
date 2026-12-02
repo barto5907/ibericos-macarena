@@ -99,13 +99,15 @@
   <p>Por ahora <strong>no</strong>. La web es informativa: el catálogo, los datos de contacto y la posibilidad de dejar una reseña. Si en el futuro habilitamos venta online, actualizaríamos esta política para incluir los datos relativos a pedidos, facturación y envíos.</p>
 
   <h2>5. Herramientas de análisis o publicidad</h2>
-  <p><strong>No usamos</strong> Google Analytics, Meta Pixel ni ninguna otra herramienta de seguimiento. La web no comparte datos con terceros más allá de los servicios estrictamente necesarios para su funcionamiento (alojamiento web y mapa de Google embebido en la sección de contacto).</p>
+  <p>Para saber cuántas personas visitan la web y qué páginas se ven, usamos <strong>Cloudflare Web Analytics</strong>. Es una herramienta que <strong>no instala cookies</strong>, no usa identificadores para seguirte entre webs ni recoge datos personales: solo cuenta visitas de forma agregada (página vista, tipo de navegador y país aproximado). Puedes leer cómo trata los datos en la <a href="https://www.cloudflare.com/es-es/web-analytics/" target="_blank" rel="noopener">información de Cloudflare</a>.</p>
+  <p><strong>No usamos</strong> Google Analytics, Meta Pixel ni ninguna herramienta de publicidad o seguimiento entre webs.</p>
 
   <h2>6. ¿Compartimos tus datos con terceros?</h2>
   <p>Sólo los compartimos con los <strong>proveedores estrictamente necesarios</strong> para el funcionamiento del servicio (lo que en RGPD se llama "encargados del tratamiento"):</p>
   <ul>
     <li><strong>Proveedor de alojamiento web</strong> (servidor donde se aloja la web y la base de datos).</li>
     <li><strong>Google Maps</strong>, únicamente para mostrar el mapa con la ubicación del local en la sección de contacto.</li>
+    <li><strong>Cloudflare</strong>, para el dominio y para contar visitas de forma anónima y sin cookies (Web Analytics).</li>
   </ul>
   <p>Nunca vendemos ni cedemos tus datos a terceros con fines comerciales.</p>
 
@@ -162,5 +164,8 @@
 </footer>
 
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<!-- Cloudflare Web Analytics: cuenta visitas sin cookies ni datos personales -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e1c4f90206344ffb82d281162ffd179b"}'></script>
+<!-- Fin Cloudflare Web Analytics -->
 </body>
 </html>
