@@ -30,7 +30,7 @@ Web completa para una charcutería de Bollullos Par del Condado (Huelva): catál
 - **Arquitectura por capas:** rutas → controladores → servicios, con middleware para autenticación, validación, límites de peticiones y errores.
 - **Validación en todas las entradas** con Zod. Cada endpoint declara qué forma tiene lo que acepta y rechaza el resto.
 - **Seguridad pensada desde el inicio:** contraseñas con bcrypt (coste 12), sesiones en cookie httpOnly, límites de peticiones por IP en login, registro y reseñas, y cabeceras de seguridad con Helmet. En producción el servidor se niega a arrancar si detecta el `JWT_SECRET` de desarrollo.
-- **Una sola fuente de verdad para el horario.** De un único módulo salen el indicador de abierto o cerrado, la tabla de contacto y los datos que lee Google.
+- **Una sola ficha de la tienda.** Dirección, teléfonos, horario de verano e invierno y días especiales se escriben en un único archivo (`backend/src/data/tienda.js`). El servidor rellena con ella las páginas antes de enviarlas y genera los datos que lee Google, así que nunca se contradicen.
 - **Modo memoria de respaldo.** Si no hay base de datos disponible, la API responde con datos locales para que la web no se vea rota.
 
 ## Estructura
@@ -50,7 +50,7 @@ ibericos-macarena/
         ├── controllers/   capa HTTP
         ├── services/      lógica de negocio
         ├── middleware/    autenticación, validación, límites, errores
-        ├── utils/         JWT, horarios, logger
+        ├── utils/         horario, páginas, datos para Google, JWT, logger
         └── data/          datos iniciales (seed)
 ```
 

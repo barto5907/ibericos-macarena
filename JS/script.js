@@ -751,132 +751,132 @@
 
 
   /* ============================================================
-     HORARIO DINÁMICO + STATUS PILL
-     Se actualiza cada 60s para que "abierto/cerrado" sea preciso
-     incluso si el usuario deja la pestaña abierta.
+     HORARIO · abierto/cerrado, tabla del ticket y días especiales
+     ------------------------------------------------------------
+     Todo viene de GET /api/business/status, que lo calcula con la
+     ficha de la tienda (backend/src/data/tienda.js). El servidor ya
+     manda la página con el estado de ese momento; aquí solo se
+     mantiene al día cada minuto, por si la pestaña sigue abierta.
   ============================================================ */
   const statusPill = $("#statusPill");
   const hoursTable = $("#hoursTable");
   const hoursBadge = $("#hoursBadge");
   const hoursStatus = $("#hoursStatus");
+  const especialesBloque = $("#diasEspeciales");
+  const especialesLista = $("#diasEspecialesLista");
 
-  const DAYS_LABEL = {
-    1: "Lun", 2: "Mar", 3: "Mié", 4: "Jue",
-    5: "Vie", 6: "Sáb", 0: "Dom",
-  };
+  const DIA_CORTO = { 1: "Lun", 2: "Mar", 3: "Mié", 4: "Jue", 5: "Vie", 6: "Sáb", 0: "Dom" };
+  const ORDEN_SEMANA = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 0: 7 }; // lunes primero
 
-  function formatSlots(slots) {
+  /** "09:00 – 14:00<br/>18:00 – 20:00" o "Cerrado" */
+  function tramosHtml(slots) {
     if (!slots || slots.length === 0) return "Cerrado";
-    return slots.map((s) => `${s.opens} – ${s.closes}`).join(" · ");
+    return slots.map((t) => escapeHtml(`${t.opens} – ${t.closes}`)).join("<br/>");
   }
 
-  /** Agrupa días con el mismo horario. */
-  function groupSchedule(schedule) {
-    const order = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 0: 7 };
-    const ordered = [...schedule].sort((a, b) => order[a.weekday] - order[b.weekday]);
-    const groups = [];
-    let current = null;
-    for (const day of ordered) {
-      const key = JSON.stringify(day.slots);
-      if (current && current.key === key) {
-        current.end = day;
-      } else {
-        if (current) groups.push(current);
-        current = { key, start: day, end: day, slots: day.slots };
-      }
+  /** Junta días seguidos con el mismo horario: "Lun – Vie". */
+  function agruparSemana(schedule) {
+    const grupos = [];
+    for (const dia of [...schedule].sort((a, b) => ORDEN_SEMANA[a.weekday] - ORDEN_SEMANA[b.weekday])) {
+      const clave = JSON.stringify(dia.slots);
+      const ultimo = grupos[grupos.length - 1];
+      if (ultimo && ultimo.clave === clave) ultimo.hasta = dia.weekday;
+      else grupos.push({ clave, desde: dia.weekday, hasta: dia.weekday, slots: dia.slots });
     }
-    if (current) groups.push(current);
-    return groups;
+    return grupos;
   }
 
-  function isWeekdayInRange(target, start, end) {
-    const order = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 0: 7 };
-    return order[target] >= order[start] && order[target] <= order[end];
+  /**
+   * La frase de la pizarra de la puerta.
+   * Un día especial se nombra: "Hoy, Nochebuena, abrimos hasta las 14:00."
+   */
+  function fraseDeHoy(s) {
+    // Festivo: "Hoy cerrado por Navidad." ya es la cabeza de la frase
+    const festivo = /^(Hoy cerrado por [^.]+\.)\s*(.*)$/.exec(s.message || "");
+    if (festivo) {
+      return `<strong>${escapeHtml(festivo[1])}</strong>${festivo[2] ? ` ${escapeHtml(festivo[2])}.` : ""}`;
+    }
+
+    const cabeza = `<strong>${s.open ? "Abierto ahora." : "Ahora cerrado."}</strong>`;
+    let frase = s.message && s.message !== "Cerrado" ? s.message : "";
+    if (s.special && frase && !frase.includes(s.special)) {
+      frase = frase.startsWith("Hoy ")
+        ? `Hoy, ${s.special}, ${frase.slice(4)}`
+        : `Hoy, ${s.special}, ${frase.charAt(0).toLowerCase()}${frase.slice(1)}`;
+    }
+    return frase ? `${cabeza} ${escapeHtml(frase)}.` : cabeza;
   }
 
-  function renderSchedule(data) {
-    if (!data) return;
+  function pintarHorario(data) {
+    if (!data || !data.status) return;
+    const s = data.status;
+    const claseEstado = s.open ? "is-open" : "is-closed";
 
-    // Status pill en el header
-    if (statusPill && data.status) {
-      const s = data.status;
+    // 1 · Cabecera: "Abierto · cierra a las 14:00"
+    if (statusPill) {
       statusPill.classList.remove("is-open", "is-closed");
-      statusPill.classList.add(s.open ? "is-open" : "is-closed");
-      const text = statusPill.querySelector(".status-text");
-      if (text) {
+      statusPill.classList.add(claseEstado);
+      const texto = statusPill.querySelector(".status-text");
+      if (texto) {
         const extra = s.open
           ? (s.closesAt ? ` · cierra a las ${escapeHtml(s.closesAt)}` : "")
           : (s.opensAt && s.opensDay === "today" ? ` · abre a las ${escapeHtml(s.opensAt)}` : "");
-        text.innerHTML = `<strong>${s.open ? "Abierto" : "Cerrado"}</strong><span class="status-text-extra">${extra}</span>`;
+        texto.innerHTML = `<strong>${s.open ? "Abierto" : "Cerrado"}</strong><span class="status-text-extra">${extra}</span>`;
       }
       statusPill.title = s.message || "";
     }
 
-    // La misma información, en frase, debajo de los botones de la portada
-    if (data.status) {
-      const s = data.status;
-      $$("[data-status-message]").forEach((el) => {
-        const head = `<strong>${s.open ? "Abierto ahora." : "Ahora cerrado."}</strong>`;
-        const msg = s.message && s.message !== "Cerrado" ? ` ${escapeHtml(s.message)}.` : "";
-        el.innerHTML = head + msg;
-        const wrap = el.closest("[data-status-wrap]");
-        if (wrap) {
-          wrap.classList.remove("is-open", "is-closed");
-          wrap.classList.add(s.open ? "is-open" : "is-closed");
-        }
-      });
-    }
+    // 2 · Pizarra de la puerta (portada)
+    $$("[data-status-message]").forEach((el) => {
+      el.innerHTML = fraseDeHoy(s);
+      const marco = el.closest("[data-status-wrap]");
+      if (marco) {
+        marco.classList.remove("is-open", "is-closed");
+        marco.classList.add(claseEstado);
+      }
+    });
 
-    // Badge de temporada
-    if (hoursBadge) {
-      hoursBadge.textContent = data.season === "summer" ? "Verano" : "Invierno";
-    }
+    // 3 · Ticket: temporada, semana tipo y estado
+    if (hoursBadge) hoursBadge.textContent = data.season === "summer" ? "Verano" : "Invierno";
 
-    // Tabla agrupada
     if (hoursTable && Array.isArray(data.schedule)) {
-      const groups = groupSchedule(data.schedule);
-      const today = new Date().getDay();
-      hoursTable.innerHTML = groups.map((g) => {
-        const label = g.start.weekday === g.end.weekday
-          ? DAYS_LABEL[g.start.weekday]
-          : `${DAYS_LABEL[g.start.weekday]} – ${DAYS_LABEL[g.end.weekday]}`;
-        const inRange = isWeekdayInRange(today, g.start.weekday, g.end.weekday);
-        return `
-          <tr${inRange ? ' class="is-today"' : ""}>
-            <th>${label}</th>
-            <td>${g.slots && g.slots.length ? g.slots.map((s) => escapeHtml(`${s.opens} – ${s.closes}`)).join("<br/>") : "Cerrado"}</td>
-          </tr>`;
+      const hoy = new Date().getDay();
+      hoursTable.innerHTML = agruparSemana(data.schedule).map((g) => {
+        const dias = g.desde === g.hasta ? DIA_CORTO[g.desde] : `${DIA_CORTO[g.desde]} – ${DIA_CORTO[g.hasta]}`;
+        const esHoy = ORDEN_SEMANA[hoy] >= ORDEN_SEMANA[g.desde] && ORDEN_SEMANA[hoy] <= ORDEN_SEMANA[g.hasta];
+        return `<tr${esHoy ? ' class="is-today"' : ""}><th>${dias}</th><td>${tramosHtml(g.slots)}</td></tr>`;
       }).join("");
     }
 
-    // Mensaje de estado
-    if (hoursStatus && data.status) {
-      const s = data.status;
+    if (hoursStatus) {
       hoursStatus.classList.remove("is-open", "is-closed");
-      hoursStatus.classList.add(s.open ? "is-open" : "is-closed");
-      hoursStatus.textContent = s.message || "";
+      hoursStatus.classList.add(claseEstado);
+      hoursStatus.textContent = s.special && !String(s.message).includes(s.special)
+        ? `${s.special}: ${s.message}`
+        : (s.message || "");
+    }
+
+    // 4 · Ticket: días especiales de las próximas dos semanas
+    if (especialesBloque && especialesLista) {
+      const proximos = Array.isArray(data.upcoming) ? data.upcoming : [];
+      especialesBloque.hidden = proximos.length === 0;
+      especialesLista.innerHTML = proximos.map((d) => `
+        <li>
+          <span>${escapeHtml(d.label)}<br/><small>${escapeHtml(d.name)}</small></span>
+          <span>${tramosHtml(d.slots)}</span>
+        </li>`).join("");
     }
   }
 
-  async function loadBusinessStatus() {
+  async function cargarHorario() {
     try {
-      const res = await fetch(ENDPOINTS.business, {
-        headers: { Accept: "application/json" },
-      });
-      if (res.ok) {
-        renderSchedule(await res.json());
-        return;
-      }
-    } catch { /* fallback */ }
-
-    if (statusPill) {
-      const text = statusPill.querySelector(".status-text");
-      if (text) text.textContent = "Horario";
-    }
+      const res = await fetch(ENDPOINTS.business, { headers: { Accept: "application/json" } });
+      if (res.ok) return pintarHorario(await res.json());
+    } catch { /* sin conexión: se queda lo que mandó el servidor con la página */ }
   }
 
-  loadBusinessStatus();
-  setInterval(loadBusinessStatus, 60_000);
+  cargarHorario();
+  setInterval(cargarHorario, 60_000);
 
   /* ============================================================
      GALERÍA + LIGHTBOX

@@ -1,87 +1,21 @@
 // =============================================================
 // src/controllers/seo.controller.js
-// Endpoints técnicos para SEO local: sitemap, robots y JSON-LD
-// dinámico de LocalBusiness con AggregateRating real.
+// SEO técnico: datos para Google (JSON-LD), sitemap y robots.
+// Los datos de la tienda salen de la ficha (src/data/tienda.js).
 // =============================================================
 
+import { TIENDA } from "../data/tienda.js";
+import { datosParaGoogle } from "../utils/datosGoogle.js";
 import { listProducts } from "../services/products.service.js";
 import { getRatingSummary } from "../services/reviews.service.js";
-import {
-  getOpeningHoursSpec,
-  getBusinessStatus,
-  getWeekSchedule,
-  isSummerSeason,
-} from "../utils/businessHours.js";
-
-const BUSINESS = {
-  name: "Ibéricos Macarena",
-  alternateName: "Charcutería Ibéricos Macarena",
-  description:
-    "Charcutería especializada en productos ibéricos premium en Bollullos Par del Condado, Huelva. Jamón, paleta, lomo y embutidos artesanales.",
-  url: "https://ibericosmacarena.com",
-  telephone: "+34 616 778 900",
-  email: "macarenapadillahiguera@gmail.com",
-  address: {
-    streetAddress: "Av. Constitución, 15",
-    addressLocality: "Bollullos Par del Condado",
-    addressRegion: "Huelva",
-    postalCode: "21710",
-    addressCountry: "ES",
-  },
-  geo: { latitude: 37.33956, longitude: -6.53744 },
-  founder: "Macarena",
-  foundingDate: "2024",
-};
 
 // GET /api/seo/local-business
-// Devuelve el JSON-LD con AggregateRating REAL (basado en reseñas APPROVED).
+// El mismo bloque que va dentro de la portada, con la nota media real
+// (solo cuenta reseñas aprobadas). Útil para revisarlo a mano.
 export async function localBusiness(_req, res) {
-  const summary = await getRatingSummary();
-
-  const data = {
-    "@context": "https://schema.org",
-    "@type": ["LocalBusiness", "Store", "FoodEstablishment"],
-    "@id": `${BUSINESS.url}/#localbusiness`,
-    name: BUSINESS.name,
-    alternateName: BUSINESS.alternateName,
-    description: BUSINESS.description,
-    url: `${BUSINESS.url}/`,
-    telephone: BUSINESS.telephone,
-    email: BUSINESS.email,
-    priceRange: "€€",
-    currenciesAccepted: "EUR",
-    paymentAccepted: "Cash, Credit Card, Debit Card",
-    foundingDate: BUSINESS.foundingDate,
-    founder: { "@type": "Person", name: BUSINESS.founder },
-    address: {
-      "@type": "PostalAddress",
-      ...BUSINESS.address,
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      ...BUSINESS.geo,
-    },
-    openingHoursSpecification: getOpeningHoursSpec(),
-    areaServed: [
-      { "@type": "City", name: "Bollullos Par del Condado" },
-      { "@type": "AdministrativeArea", name: "Huelva" },
-      { "@type": "AdministrativeArea", name: "Condado de Huelva" },
-    ],
-    hasMap:
-      "https://www.google.com/maps?q=Av.+Constituci%C3%B3n+15+Bollullos+Par+del+Condado",
-    ...(summary.count > 0 && {
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: summary.average,
-        reviewCount: summary.count,
-        bestRating: 5,
-        worstRating: 1,
-      },
-    }),
-  };
-
+  const valoraciones = await getRatingSummary();
   res.set("Cache-Control", "public, max-age=900, stale-while-revalidate=1800");
-  res.json(data);
+  res.json(datosParaGoogle({ valoraciones }));
 }
 
 // GET /sitemap.xml
@@ -90,15 +24,15 @@ export async function sitemap(_req, res) {
   const products = await listProducts();
 
   const urls = [
-    { loc: `${BUSINESS.url}/`, priority: "1.0", changefreq: "weekly" },
+    { loc: `${TIENDA.web}/`, priority: "1.0", changefreq: "weekly" },
     // La galería sí se indexa: tiene contenido propio y las fotos
     // pueden posicionar en Google Imágenes gracias a los alt.
-    { loc: `${BUSINESS.url}/galeria`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${TIENDA.web}/galeria`, priority: "0.6", changefreq: "monthly" },
     // Las páginas legales (cookies, privacidad, aviso) NO se incluyen
     // porque tienen <meta name="robots" content="noindex"> — incluirlas
     // genera warnings en Search Console.
     ...products.map((p) => ({
-      loc: `${BUSINESS.url}/productos/${p.slug}`,
+      loc: `${TIENDA.web}/productos/${p.slug}`,
       priority: "0.7",
       changefreq: "monthly",
     })),
@@ -130,7 +64,7 @@ Allow: /
 Disallow: /api/auth/
 Disallow: /api/reviews$
 
-Sitemap: ${BUSINESS.url}/sitemap.xml
+Sitemap: ${TIENDA.web}/sitemap.xml
 `;
   res.set("Content-Type", "text/plain; charset=utf-8");
   res.set("Cache-Control", "public, max-age=86400");

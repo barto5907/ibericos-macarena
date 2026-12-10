@@ -19,6 +19,8 @@ import { env, isProd } from "./config/env.js";
 import { logger } from "./utils/logger.js";
 import { router as apiRouter } from "./routes/index.js";
 import { sitemap, robots } from "./controllers/seo.controller.js";
+import { getRatingSummary } from "./services/reviews.service.js";
+import { crearPaginas } from "./utils/paginas.js";
 import { notFound } from "./middleware/notFound.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 
@@ -175,8 +177,6 @@ const assetOpts = {
 if (fs.existsSync(STYLES_DIR))
   app.use("/Styles", express.static(STYLES_DIR, staticOpts));
 if (fs.existsSync(JS_DIR)) app.use("/JS", express.static(JS_DIR, staticOpts));
-if (fs.existsSync(HTML_DIR))
-  app.use("/HTML", express.static(HTML_DIR, staticOpts));
 
 // Carpeta `static/` (imágenes, fotos, assets).
 // Aceptamos tanto /static/... como /Static/... como /STATIC/... para evitar
@@ -186,41 +186,39 @@ if (fs.existsSync(STATIC_DIR)) {
   app.use("/Static", express.static(STATIC_DIR, assetOpts));
 }
 
-// Página de inicio
-app.get(["/", "/inicio"], (_req, res, next) => {
-  const file = path.join(HTML_DIR, "index.html");
-  if (!fs.existsSync(file)) return next();
-  res.sendFile(file);
-});
-
-// Aliases legibles para SEO (URLs sin .html)
-app.get("/politica-cookies", (_req, res, next) => {
-  const file = path.join(HTML_DIR, "cookies.html");
-  if (!fs.existsSync(file)) return next();
-  res.sendFile(file);
-});
-
 // -------------------------------------------------------------
-// Resolver genérico: cualquier archivo .html (con o sin extensión)
-// se busca en HTML/. Esto cubre:
-//   /index.html, /cookies.html, /faq.html, /productos.html…
-//   /cookies, /faq, /productos…
-// Y previene 404 cuando se añadan páginas nuevas en HTML/.
+// PÁGINAS · se rellenan con la ficha de la tienda antes de enviarlas
+// (ver utils/paginas.js). Rutas que sirven una página:
+//   /, /inicio                 → index
+//   /galeria, /galeria.html    → cualquier HTML/<nombre>.html
+//   /HTML/<nombre>.html        → la misma página (enlaces antiguos)
+//   /politica-cookies          → cookies
 // -------------------------------------------------------------
-app.get(/^\/([a-zA-Z0-9_-]+)(\.html)?$/, (req, res, next) => {
-  const name = req.params[0];
-  // Lista de prefijos que NO son páginas — dejarlos pasar al 404.
-  const reserved = ["api", "Styles", "JS", "HTML", "sitemap.xml", "robots.txt"];
-  if (reserved.includes(name)) return next();
-
-  const candidate = path.join(HTML_DIR, `${name}.html`);
-  // Verificación de seguridad: el path resuelto debe estar dentro de HTML/
-  const resolved = path.resolve(candidate);
-  if (!resolved.startsWith(path.resolve(HTML_DIR))) return next();
-  if (!fs.existsSync(resolved)) return next();
-
-  res.sendFile(resolved);
+const paginas = crearPaginas({
+  carpeta: HTML_DIR,
+  guardarEnMemoria: isProd,
+  valoraciones: getRatingSummary,
+  avisar: (msg) => logger.warn(msg),
 });
+
+/** Middleware que envía la página indicada (o pasa al 404). */
+const enviarPagina = (elegirNombre) => async (req, res, next) => {
+  try {
+    const html = await paginas.renderizar(elegirNombre(req));
+    if (html === null) return next();
+    // El horario de la página cambia con la hora: que el navegador
+    // pregunte siempre (si no ha cambiado, recibe un 304 sin descargar).
+    res.set("Cache-Control", "no-cache");
+    res.type("html").send(html);
+  } catch (err) {
+    next(err);
+  }
+};
+
+app.get(["/", "/inicio"], enviarPagina(() => "index"));
+app.get("/politica-cookies", enviarPagina(() => "cookies"));
+app.get(/^\/HTML\/([a-zA-Z0-9_-]+)\.html$/, enviarPagina((req) => req.params[0]));
+app.get(/^\/([a-zA-Z0-9_-]+)(\.html)?$/, enviarPagina((req) => req.params[0]));
 
 // -------------------------------------------------------------
 // 404 + manejador central de errores (siempre al final)

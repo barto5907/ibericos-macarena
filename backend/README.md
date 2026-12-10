@@ -54,6 +54,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 |---|---|
 | `npm run dev` | Servidor con recarga automática (nodemon) |
 | `npm start` | Servidor sin recarga, el que se usa en producción |
+| `npm test` | Tests: horario, días especiales, páginas y datos para Google |
 | `npm run prisma:generate` | Regenera el cliente de Prisma tras tocar el esquema |
 | `npm run prisma:migrate` | Crea y aplica una migración en local |
 | `npm run prisma:deploy` | Aplica las migraciones existentes (producción) |
@@ -66,6 +67,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 ```
 backend/
+├── test/                    tests (npm test)
 ├── server.js                  punto de entrada y timeouts anti-slowloris
 ├── .env.example               plantilla de variables de entorno
 ├── prisma/
@@ -81,11 +83,14 @@ backend/
     ├── services/              lógica de negocio, con respaldo en memoria
     ├── middleware/            auth, validate, rateLimit, error y notFound
     ├── utils/
+    │   ├── horario.js         abierto/cerrado, temporadas y días especiales
+    │   ├── paginas.js         rellena los {{huecos}} de las páginas con la ficha
+    │   ├── datosGoogle.js     el JSON-LD que lee Google
     │   ├── jwt.js
-    │   ├── businessHours.js   horarios de verano e invierno y estado actual
     │   ├── ApiError.js
     │   └── logger.js
     └── data/
+        ├── tienda.js          LA FICHA: datos de la tienda, horario y días especiales
         ├── seedProducts.js    21 productos en 8 categorías
         ├── seedReviews.js     vacío a propósito: solo se muestran reseñas reales
         └── seed.js            script de siembra
@@ -104,6 +109,8 @@ backend/
 | `/cookies` · `/privacidad` · `/aviso-legal` | páginas legales (con `noindex`) |
 | `/Styles/*` · `/JS/*` · `/static/*` | archivos estáticos |
 
+Las páginas no se envían tal cual: antes, el servidor rellena sus huecos (`{{telefono}}`, `{{calle}}`, `{{{datosGoogle}}}`…) con la ficha de la tienda. Ver `src/utils/paginas.js`.
+
 `/static/` se sirve con caché de 30 días en producción y acepta tanto `/static/...` como `/Static/...`, para evitar problemas de mayúsculas entre Windows y Linux.
 
 ### API
@@ -119,7 +126,7 @@ backend/
 | POST | `/api/auth/login` | no | Inicio de sesión · 5 cada 15 minutos por IP |
 | POST | `/api/auth/logout` | no | Cerrar sesión |
 | GET | `/api/auth/me` | sí | Usuario de la sesión actual |
-| GET | `/api/business/status` | no | Abierto o cerrado, y horario de la semana |
+| GET | `/api/business/status` | no | Abierto o cerrado, horario de la semana y días especiales próximos |
 | GET | `/api/seo/local-business` | no | JSON-LD con la valoración media real |
 | GET | `/sitemap.xml` · `/robots.txt` | no | SEO |
 
@@ -137,15 +144,16 @@ Categorías: `jamon`, `paleta`, `quesos`, `embutidos`, `loncheados`, `bacalao`, 
 
 ---
 
-## Horarios
+## La ficha de la tienda y el horario
 
-Están en `src/utils/businessHours.js`, que es la **única fuente**. De ahí salen el indicador de «Abierto ahora / Cerrado» de la cabecera, la tabla de la sección de contacto y el `openingHoursSpecification` del JSON-LD que lee Google.
+Todo lo que describe la tienda está en **`src/data/tienda.js`**, y es el único sitio donde se escribe: nombre, dirección, teléfonos, correo, coordenadas, titular y NIF, horario de verano e invierno y días especiales. De ahí salen las páginas, el indicador de «Abierto / Cerrado», el ticket con el horario y el bloque que lee Google.
 
-- **Verano** (1 de julio a 31 de agosto): de lunes a viernes, de 9:00 a 14:00.
+- **Verano** (1 de julio a 31 de agosto, editable en la ficha): de lunes a viernes, de 9:00 a 14:00.
 - **Invierno** (resto del año): de lunes a viernes de 9:00 a 14:00 y de 18:00 a 20:00, y sábados de 9:00 a 14:00.
 - Domingo cerrado siempre.
+- **Días especiales** (festivos, Navidad, vacaciones): mandan sobre el horario normal ese día. Para añadir uno, se copia una línea de `diasEspeciales` y se cambian la fecha y el nombre; `tramos: []` significa cerrado. La web avisa de los de las dos semanas siguientes.
 
-Los cálculos usan la zona horaria `Europe/Madrid` y no la del servidor, que en Render va en UTC.
+Los cálculos usan la zona horaria `Europe/Madrid` y no la del servidor, que en Render va en UTC. `npm test` comprueba el horario, el cambio de temporada y que ninguna página quede con un hueco sin rellenar.
 
 ---
 
